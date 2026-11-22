@@ -1,0 +1,39 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@bb0495a1086c46893eee56f32fd192dfe4a15bb9 # v32.0.0
+        with:
+          extra_nix_config: |
+            extra-substituters = https://cache.numtide.com
+            extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
+      - name: Check formatting and flake outputs
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          nix fmt -- --ci
+          nix flake check --all-systems --no-build
+      - name: Build packages
+        run: nix build --no-link .#pinix .#pi .#llama .#models .#bench .#prune
+      - name: Check cache commands
+        run: |
+          export XDG_CACHE_HOME="$RUNNER_TEMP/pinix-cache"
+          marker="$XDG_CACHE_HOME/local-ai/models/test/model/last-used"
+          mkdir -p "$(dirname "$marker")"
+          touch -t 200001010000 "$marker"
+          nix run .#models | grep -F 'test/model'
+          nix run .#prune -- 30
+          test ! -e "$marker"

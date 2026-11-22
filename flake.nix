@@ -34,6 +34,7 @@
         formatter = pkgs.nixfmt-tree;
         packages = {
           default = launcher;
+          pinix = launcher;
           inherit
             llama
             pi
