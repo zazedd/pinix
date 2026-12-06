@@ -27,7 +27,11 @@ jobs:
           nix fmt -- --ci
           nix flake check --all-systems --no-build
       - name: Build packages
-        run: nix build --no-link .#pinix .#pi .#llama .#models .#bench .#prune
+        run: nix build --no-link .#pinix .#pi .#llama .#models .#bench .#prune .#serve .#connect
+      - name: Check split launcher commands
+        run: |
+          nix run .#serve -- --help
+          nix run .#connect -- --help
       - name: Check cache commands
         run: |
           export XDG_CACHE_HOME="$RUNNER_TEMP/pinix-cache"

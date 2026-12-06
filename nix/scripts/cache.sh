@@ -1,10 +1,5 @@
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/local-ai/models"
 
-die() {
-  printf '%s\n' "$*" >&2
-  exit 1
-}
-
 lock_cache() {
   mkdir -p "$cache"
   exec 9>"$cache/.lock"

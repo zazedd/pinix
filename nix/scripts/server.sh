@@ -1,8 +1,6 @@
-port=19931
-endpoint="http://127.0.0.1:$port"
-
 parse_args() {
   model=thinkingmachines/Inkling-2-Mini
+  port="$default_port"
   args=()
   while (( $# )); do
     case "$1" in
@@ -13,6 +11,15 @@ parse_args() {
         ;;
       --model=*)
         model="${1#*=}"
+        shift
+        ;;
+      --port)
+        (( $# >= 2 )) || die 'Missing --port value.'
+        port="$2"
+        shift 2
+        ;;
+      --port=*)
+        port="${1#*=}"
         shift
         ;;
       --)
@@ -30,6 +37,10 @@ parse_args() {
   [[ "$model" =~ ^$part/$part(:$part)?$ ]] || die 'Use --model owner/repo[:quant].'
   id="${model#*/}"
   id="${id%%:*}"
+  if ! [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] || (( port > 65535 )); then
+    die 'Use --port 1–65535.'
+  fi
+  endpoint="http://127.0.0.1:$port"
 }
 
 configure_model() {
@@ -44,10 +55,6 @@ configure_model() {
     fi
   fi
   source_args+=(-hf "$repo")
-}
-
-server_get() {
-  curl --noproxy '*' --fail --silent --max-time 2 "$endpoint/$1"
 }
 
 stop_server() {

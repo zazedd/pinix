@@ -1,5 +1,5 @@
 {
-  description = "Pi with local Hugging Face GGUF models";
+  description = "Pi with local or remote llama.cpp inference";
 
   inputs = {
     flake-utils.url = "github:numtide/flake-utils";
@@ -23,6 +23,8 @@
         llama = import ./nix/llama.nix { inherit pkgs; };
         inherit (import ./nix/apps.nix { inherit pkgs pi llama; })
           launcher
+          serve
+          connect
           prune
           models
           bench
@@ -38,6 +40,8 @@
           inherit
             llama
             pi
+            serve
+            connect
             prune
             models
             bench
@@ -45,6 +49,8 @@
         };
         apps = {
           default = app launcher "Run pi with a local model";
+          serve = app serve "Serve a local model over HTTP";
+          connect = app connect "Run pi against an existing llama-server";
           prune = app prune "Remove unused models";
           models = app models "List cached models";
           bench = app bench "Measure local inference speed";
